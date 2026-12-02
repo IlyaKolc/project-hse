@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOEX AI — Прогноз инвестиционной привлекательности</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span class="brand-title">MOEX AI TERMINAL</span>
+      <span class="brand-sub" id="model-info">Модель загружается...</span>
+    </div>
+
+    <div class="toolbar">
+      <div class="control-group" id="horizon-group">
+        <span class="control-label">Горизонт:</span>
+      </div>
+
+      <div class="control-group" id="days-group">
+        <span class="control-label">История:</span>
+        <button class="btn-chip" data-days="60">60Д</button>
+        <button class="btn-chip active" data-days="180">180Д</button>
+        <button class="btn-chip" data-days="250">250Д</button>
+      </div>
+
+      <button id="btn-reset-zoom" class="btn-action" title="Вернуть полный масштаб графика">
+        Масштаб 100%
+      </button>
+      <button id="btn-refresh" class="btn-primary">
+        Обновить с MOEX
+      </button>
+    </div>
+  </header>
+
+  <div id="status-banner" class="status-banner hidden"></div>
+
+  
+<div class="split-workspace">
+  <div class="split-left">
+    <main class="layout">
+    <aside class="sidebar">
+      <form class="search-box" id="custom-ticker-form">
+        <input
+          type="text"
+          id="ticker-search"
+          placeholder="Тикер (SBER, AFLT + Enter)"
+          autocomplete="off"
+        />
+      </form>
+      <div id="ticker-list" class="ticker-list"></div>
+    </aside>
+
+    <section class="workspace">
+      <div id="verdict-card" class="verdict-card tone-warn">
+        <div class="verdict-badge" id="verdict-badge">АНАЛИЗ</div>
+        <div class="verdict-body">
+          <div class="verdict-title" id="verdict-title">Загрузка прогноза...</div>
+          <div class="verdict-text" id="verdict-text">Получаем свежие котировки с Московской биржи.</div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Инструмент</div>
+          <div class="kpi-value" id="kpi-ticker">—</div>
+          <div class="kpi-meta" id="kpi-name">—</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Текущая цена</div>
+          <div class="kpi-value" id="kpi-price">—</div>
+          <div class="kpi-meta" id="kpi-date">Дата свечи: —</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Вероятность роста</div>
+          <div class="kpi-value" id="kpi-prob">—</div>
+          <div class="kpi-meta" id="kpi-threshold">Порог сигнала: —</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-label">Коридор движения (80%)</div>
+          <div class="kpi-value" id="kpi-corridor">—</div>
+          <div class="kpi-meta" id="kpi-median">Центр: —</div>
+        </div>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div class="chart-title" id="chart-title">История котировок и коридор прогноза</div>
+          <div class="layer-toggles">
+            <label class="toggle-item">
+              <input type="checkbox" id="toggle-corridor" checked />
+              <span>Коридор прогноза</span>
+            </label>
+          </div>
+        </div>
+        <div id="chart-container" class="chart-container"></div>
+      </div>
+
+      <div class="details-grid">
+        <div class="panel-box">
+          <h3>Факторы влияния на прогноз (drivers)</h3>
+          <div id="drivers-list" class="drivers-list"></div>
+        </div>
+
+        <div class="panel-box">
+          <h3>Рыночные показатели бумаги</h3>
+          <div id="facts-grid" class="metrics-list"></div>
+          <h3 class="sub-heading">Метрики качества модели</h3>
+          <div id="model-metrics-grid" class="metrics-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  </div>
+  <div class="split-right">
+    <script src="/static/app.js"></script>
+  </div>
+</div>
+
+</body>
+</html>

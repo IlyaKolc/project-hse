@@ -1,0 +1,24 @@
+Список внесённых изменений (proekt-main)
+
+1. static/style.css
+- Удалены все CSS-комментарии (/* COMPACT_CHART_OVERRIDE */, /* SPLIT_LAYOUT_OVERRIDE */).
+- Исправлена разметка .split-workspace / .split-left / .split-right: убрана пустая правая колонка 350px (.split-right скрыта), убран конфликт с height: 100% / min-height: 520px, из-за которого график растягивался на всю страницу.
+- Задан компактный размер графика (.chart-container): высота 260px на десктопе (min 220px, max 280px) и 220px на мобильных экранах (min 200px, max 240px).
+- Добавлен адаптив для мобильных экранов (@media (max-width: 768px)):
+  - Разрешена обычная прокрутка страницы (body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }).
+  - Шапка .topbar переведена в вертикальный стек (flex-direction: column), .brand-sub перенесена на новую строку без левой границы, чтобы не сжимать панель кнопок.
+  - Панель .toolbar и группы .control-group настроены на перенос без выхода за ширину экрана; кнопки .btn-action и .btn-primary выровнены по ширине (flex: 1 1 auto).
+  - Сетка .metrics-list на узких экранах переведена в 1 колонку, для .kpi-card добавлен min-width: 0 и уменьшен размер шрифта .kpi-value до 17px.
+
+2. static/app.js
+- Удалены все однострочные комментарии (// ...). Логика, функции и идентификаторы не менялись.
+
+3. collect.py, features.py, predict.py, train.py
+- Удалены все комментарии (# ...) и строки документации (docstrings).
+- В пустых классах исключений NotTrained (predict.py) и TrainError (train.py) вместо удалённого docstring добавлен pass.
+- Названия функций, классов, переменных и констант не менялись.
+
+4. Окружение и запуск
+- Заполнен requirements.txt (fastapi, uvicorn, pandas, numpy, scikit-learn, lightgbm, requests).
+- Установлены недостающие зависимости в Python 3.13: pandas, requests, scikit-learn, lightgbm.
+- Проверен запуск на localhost (uvicorn server:app --host 0.0.0.0 --port 8000): /, /api/meta и /api/forecast/SBER отвечают со статусом 200.
