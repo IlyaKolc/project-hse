@@ -1,25 +1,20 @@
-Список изменений в проекте MOEX AI Terminal (proekt-main)
+Изменения в коде проекта (proekt-main)
 
-1. Веб-интерфейс и адаптивная вёрстка (static/style.css, static/app.js)
-- Исправлена разметка .split-workspace / .split-left / .split-right: удалена пустая правая колонка 350px и убран конфликт стилей (height: 100% / min-height: 520px), из-за которого график растягивался на всю высоту страницы.
-- Задана компактная фиксированная высота графика (.chart-container): 260px на десктопе (min 220px, max 280px) и 220px на мобильных экранах (min 200px, max 240px).
-- Добавлена адаптация под мобильные экраны (@media (max-width: 768px)):
-  * разрешена вертикальная прокрутка страницы (body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; });
-  * шапка (.topbar) перестроена в вертикальный стек, подпись модели перенесена на новую строку без сдвига кнопок;
-  * панель управления (.toolbar) и группы кнопок (.control-group) настроены на перенос без выхода за ширину экрана, кнопки действий выровнены по ширине (flex: 1 1 auto);
-  * сетка метрик (.metrics-list) на узких экранах переведена в 1 колонку, уменьшен шрифт значений KPI (.kpi-value: 17px).
-- В static/app.js исправлен обработчик кнопки «Обновить с MOEX»: убран повторный принудительный сброс панели (после POST /api/refresh вызывается loadForecast(false) вместо loadForecast(true)), добавлено отображение ошибки сервера в баннере.
+1. server.py
+- Функция refresh_market (эндпоинт POST /api/refresh) переведена на фоновое выполнение: загрузка свежих котировок (P.market_panel(..., force=True)) вынесена в отдельный поток (_bg_refresh) с блокировкой повторного запуска через _REFRESH_LOCK / _REFRESHING.
+- STATE_LOCK удерживается только на момент замены MARKET_PANEL и очистки FORECAST_CACHE, а не на время сетевых запросов к бирже. Эндпоинт сразу возвращает статус 200 OK.
 
-2. Серверная часть и обновление данных с MOEX (server.py, collect.py, predict.py)
-- В server.py эндпоинт POST /api/refresh переведён на фоновое обновление: сервер сразу возвращает 200 OK, а загрузка свежих котировок (P.market_panel(..., force=True)) выполняется в отдельном потоке с последующей атомарной заменой MARKET_PANEL и очисткой FORECAST_CACHE под STATE_LOCK. Это устраняет таймауты 502 Bad Gateway на прокси и туннелях.
-- В collect.py (переменная ISS) и predict.py запросы к открытому API Московской биржи (iss.moex.com) переведены с https:// на http://, чтобы не требовалась установка корневых сертификатов Минцифры РФ на локальных и облачных окружениях.
-- В collect.py (fetch_json) добавлен быстрый выход при SSLError без повторных пауз.
+2. collect.py и predict.py
+- В collect.py (константа ISS) и predict.py (ticker_name) URL запросов к публичному API Московской биржи (iss.moex.com) переведён с https:// на http://.
+- В функции fetch_json (collect.py) добавлен немедленный проброс requests.exceptions.SSLError без повторных попыток и задержек.
 
-3. Удаление комментариев в коде (collect.py, features.py, predict.py, train.py, static/app.js, static/style.css)
-- Во всех исходных файлах удалены комментарии (#, //, /* */) и строки документации (docstrings).
-- В пустых классах исключений NotTrained (predict.py) и TrainError (train.py) добавлен pass.
-- Названия функций, классов, переменных, API-эндпоинтов и идентификаторов не изменялись.
+3. static/app.js
+- В обработчике клика #btn-refresh добавлена проверка статуса ответа /api/refresh с выводом ошибки через showError(...) и убран повторный принудительный сброс кэша (вызывается loadForecast(false) вместо loadForecast(true)).
 
-4. Зависимости и удобный запуск (requirements.txt, start.bat)
-- Заполнен requirements.txt (fastapi, uvicorn, pandas, numpy, scikit-learn, lightgbm, requests) для деплоя на облачные платформы (например, Render).
-- Добавлен скрипт start.bat: выводит локальный и сетевой IPv4-адреса ПК, запускает uvicorn на 0.0.0.0:8000 (одновременно для localhost и локальной сети / точки доступа) и в режиме 2 поднимает внешний HTTPS-туннель через serveo.net (порт 443).
+4. static/style.css
+- В раскладке .split-workspace / .split-left убран конфликт стилей, растягивавший график на всю высоту страницы, и скрыта пустая правая колонка (.split-right { display: none; }).
+- Для .chart-container задана фиксированная компактная высота: 260px (min 220px, max 280px) на десктопе и 220px (min 200px, max 240px) на мобильных экранах.
+- В @media (max-width: 768px) добавлена мобильная адаптация: вертикальная компоновка шапки .topbar, перенос элементов .toolbar и .control-group без горизонтального переполнения, выравнивание кнопок .btn-action / .btn-primary (flex: 1 1 auto), прокрутка body и одноколоночная сетка .metrics-list.
+
+5. requirements.txt
+- Заполнен список зависимостей проекта: fastapi, uvicorn, pandas, numpy, scikit-learn, lightgbm, requests.
