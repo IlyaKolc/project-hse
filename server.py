@@ -24,6 +24,8 @@ app.add_middleware(
 )
 
 STATE_LOCK = threading.Lock()
+_REFRESH_LOCK = threading.Lock()
+_REFRESHING = False
 BUNDLE: dict[str, Any] | None = None
 MARKET_PANEL = None
 FORECAST_CACHE: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -218,11 +220,27 @@ def get_forecast(
 
 @app.post("/api/refresh")
 def refresh_market() -> dict[str, str]:
-    FORECAST_CACHE.clear()
-    try:
-        get_panel(force=True)
-    except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    global _REFRESHING, MARKET_PANEL
+    bundle = get_bundle()
+
+    def _bg_refresh():
+        global _REFRESHING, MARKET_PANEL
+        try:
+            fresh = P.market_panel(bundle["universe"], force=True)
+            with STATE_LOCK:
+                MARKET_PANEL = fresh
+                FORECAST_CACHE.clear()
+        except Exception:
+            pass
+        finally:
+            with _REFRESH_LOCK:
+                _REFRESHING = False
+
+    with _REFRESH_LOCK:
+        if not _REFRESHING:
+            _REFRESHING = True
+            threading.Thread(target=_bg_refresh, daemon=True).start()
+
     return {"status": "ok", "updated_at": datetime.now().strftime("%H:%M:%S")}
 
 
