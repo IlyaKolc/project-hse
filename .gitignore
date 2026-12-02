@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 *.bak
 DATASET.csv
+run_guide.txt
+server_launch_desc.txt

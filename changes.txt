@@ -1,29 +1,25 @@
-Список внесённых изменений (proekt-main)
+Список изменений в проекте MOEX AI Terminal (proekt-main)
 
-1. static/style.css
-- Удалены все CSS-комментарии (/* COMPACT_CHART_OVERRIDE */, /* SPLIT_LAYOUT_OVERRIDE */).
-- Исправлена разметка .split-workspace / .split-left / .split-right: убрана пустая правая колонка 350px (.split-right скрыта), убран конфликт с height: 100% / min-height: 520px, из-за которого график растягивался на всю страницу.
-- Задан компактный размер графика (.chart-container): высота 260px на десктопе (min 220px, max 280px) и 220px на мобильных экранах (min 200px, max 240px).
-- Добавлен адаптив для мобильных экранов (@media (max-width: 768px)):
-  - Разрешена обычная прокрутка страницы (body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; }).
-  - Шапка .topbar переведена в вертикальный стек (flex-direction: column), .brand-sub перенесена на новую строку без левой границы, чтобы не сжимать панель кнопок.
-  - Панель .toolbar и группы .control-group настроены на перенос без выхода за ширину экрана; кнопки .btn-action и .btn-primary выровнены по ширине (flex: 1 1 auto).
-  - Сетка .metrics-list на узких экранах переведена в 1 колонку, для .kpi-card добавлен min-width: 0 и уменьшен размер шрифта .kpi-value до 17px.
+1. Веб-интерфейс и адаптивная вёрстка (static/style.css, static/app.js)
+- Исправлена разметка .split-workspace / .split-left / .split-right: удалена пустая правая колонка 350px и убран конфликт стилей (height: 100% / min-height: 520px), из-за которого график растягивался на всю высоту страницы.
+- Задана компактная фиксированная высота графика (.chart-container): 260px на десктопе (min 220px, max 280px) и 220px на мобильных экранах (min 200px, max 240px).
+- Добавлена адаптация под мобильные экраны (@media (max-width: 768px)):
+  * разрешена вертикальная прокрутка страницы (body { height: auto; min-height: 100vh; overflow-x: hidden; overflow-y: auto; });
+  * шапка (.topbar) перестроена в вертикальный стек, подпись модели перенесена на новую строку без сдвига кнопок;
+  * панель управления (.toolbar) и группы кнопок (.control-group) настроены на перенос без выхода за ширину экрана, кнопки действий выровнены по ширине (flex: 1 1 auto);
+  * сетка метрик (.metrics-list) на узких экранах переведена в 1 колонку, уменьшен шрифт значений KPI (.kpi-value: 17px).
+- В static/app.js исправлен обработчик кнопки «Обновить с MOEX»: убран повторный принудительный сброс панели (после POST /api/refresh вызывается loadForecast(false) вместо loadForecast(true)), добавлено отображение ошибки сервера в баннере.
 
-2. static/app.js
-- Удалены все однострочные комментарии (// ...).
-- В обработчике кнопки «Обновить с MOEX» убран повторный вызов обновления панели (loadForecast(false) вместо loadForecast(true) после /api/refresh) и добавлен показ текста ошибки от сервера.
+2. Серверная часть и обновление данных с MOEX (server.py, collect.py, predict.py)
+- В server.py эндпоинт POST /api/refresh переведён на фоновое обновление: сервер сразу возвращает 200 OK, а загрузка свежих котировок (P.market_panel(..., force=True)) выполняется в отдельном потоке с последующей атомарной заменой MARKET_PANEL и очисткой FORECAST_CACHE под STATE_LOCK. Это устраняет таймауты 502 Bad Gateway на прокси и туннелях.
+- В collect.py (переменная ISS) и predict.py запросы к открытому API Московской биржи (iss.moex.com) переведены с https:// на http://, чтобы не требовалась установка корневых сертификатов Минцифры РФ на локальных и облачных окружениях.
+- В collect.py (fetch_json) добавлен быстрый выход при SSLError без повторных пауз.
 
-3. server.py
-- В /api/refresh добавлена обработка ошибок get_panel(force=True) с возвратом HTTP 503 и текста ошибки.
+3. Удаление комментариев в коде (collect.py, features.py, predict.py, train.py, static/app.js, static/style.css)
+- Во всех исходных файлах удалены комментарии (#, //, /* */) и строки документации (docstrings).
+- В пустых классах исключений NotTrained (predict.py) и TrainError (train.py) добавлен pass.
+- Названия функций, классов, переменных, API-эндпоинтов и идентификаторов не изменялись.
 
-4. collect.py, features.py, predict.py, train.py
-- Удалены все комментарии (# ...) и строки документации (docstrings).
-- В пустых классах исключений NotTrained (predict.py) и TrainError (train.py) вместо удалённого docstring добавлен pass.
-- В collect.py (ISS) и predict.py запросы к открытому API Мосбиржи (iss.moex.com) переведены на http://, чтобы не требовать установку корневого сертификата Минцифры РФ, а в collect.py добавлен быстрый выход при SSLError.
-- Названия функций, классов, переменных и констант не менялись.
-
-5. Окружение и запуск
-- Заполнен requirements.txt (fastapi, uvicorn, pandas, numpy, scikit-learn, lightgbm, requests).
-- Установлены недостающие зависимости в Python 3.13: pandas, requests, scikit-learn, lightgbm.
-- Проверен запуск на localhost (uvicorn server:app --host 0.0.0.0 --port 8000): /, /api/meta и /api/forecast/SBER отвечают со статусом 200.
+4. Зависимости и удобный запуск (requirements.txt, start.bat)
+- Заполнен requirements.txt (fastapi, uvicorn, pandas, numpy, scikit-learn, lightgbm, requests) для деплоя на облачные платформы (например, Render).
+- Добавлен скрипт start.bat: выводит локальный и сетевой IPv4-адреса ПК, запускает uvicorn на 0.0.0.0:8000 (одновременно для localhost и локальной сети / точки доступа) и в режиме 2 поднимает внешний HTTPS-туннель через serveo.net (порт 443).
