@@ -342,15 +342,22 @@ function bindEvents() {
 
   document.getElementById("btn-refresh").addEventListener("click", async () => {
     if (state.isLoading) return;
+    showError(null);
     setControlsLocked(true);
     try {
-      await fetch("/api/refresh", { method: "POST" });
+      const res = await fetch("/api/refresh", { method: "POST" });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || `Ошибка сервера (${res.status})`);
+      }
       state.cache.clear();
-    } catch (_) {
-    } finally {
+    } catch (err) {
+      showError(err.message || "Не удалось обновить данные с MOEX");
       setControlsLocked(false);
+      return;
     }
-    loadForecast(true);
+    setControlsLocked(false);
+    loadForecast(false);
   });
 
   document.getElementById("toggle-corridor").addEventListener("change", (e) => {

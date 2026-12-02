@@ -42,7 +42,7 @@ def ticker_name(ticker, cache):
     name = ticker
     try:
         import requests
-        response = requests.get(f"https://iss.moex.com/iss/securities/{ticker}.json",
+        response = requests.get(f"http://iss.moex.com/iss/securities/{ticker}.json",
                                 params={"iss.meta": "off"}, timeout=12)
         payload = json.loads(response.content.decode("utf-8"))
         for row in payload["description"]["data"]:

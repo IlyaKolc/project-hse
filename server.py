@@ -219,7 +219,10 @@ def get_forecast(
 @app.post("/api/refresh")
 def refresh_market() -> dict[str, str]:
     FORECAST_CACHE.clear()
-    get_panel(force=True)
+    try:
+        get_panel(force=True)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
     return {"status": "ok", "updated_at": datetime.now().strftime("%H:%M:%S")}
 
 

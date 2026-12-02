@@ -11,14 +11,19 @@
   - Сетка .metrics-list на узких экранах переведена в 1 колонку, для .kpi-card добавлен min-width: 0 и уменьшен размер шрифта .kpi-value до 17px.
 
 2. static/app.js
-- Удалены все однострочные комментарии (// ...). Логика, функции и идентификаторы не менялись.
+- Удалены все однострочные комментарии (// ...).
+- В обработчике кнопки «Обновить с MOEX» убран повторный вызов обновления панели (loadForecast(false) вместо loadForecast(true) после /api/refresh) и добавлен показ текста ошибки от сервера.
 
-3. collect.py, features.py, predict.py, train.py
+3. server.py
+- В /api/refresh добавлена обработка ошибок get_panel(force=True) с возвратом HTTP 503 и текста ошибки.
+
+4. collect.py, features.py, predict.py, train.py
 - Удалены все комментарии (# ...) и строки документации (docstrings).
 - В пустых классах исключений NotTrained (predict.py) и TrainError (train.py) вместо удалённого docstring добавлен pass.
+- В collect.py (ISS) и predict.py запросы к открытому API Мосбиржи (iss.moex.com) переведены на http://, чтобы не требовать установку корневого сертификата Минцифры РФ, а в collect.py добавлен быстрый выход при SSLError.
 - Названия функций, классов, переменных и констант не менялись.
 
-4. Окружение и запуск
+5. Окружение и запуск
 - Заполнен requirements.txt (fastapi, uvicorn, pandas, numpy, scikit-learn, lightgbm, requests).
 - Установлены недостающие зависимости в Python 3.13: pandas, requests, scikit-learn, lightgbm.
 - Проверен запуск на localhost (uvicorn server:app --host 0.0.0.0 --port 8000): /, /api/meta и /api/forecast/SBER отвечают со статусом 200.

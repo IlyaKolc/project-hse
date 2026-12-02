@@ -16,7 +16,7 @@ except ImportError as exc:
     print(f"Ошибка импорта: {exc}")
     sys.exit(1)
 
-ISS = "https://iss.moex.com/iss"
+ISS = "http://iss.moex.com/iss"
 BOARD = "engines/stock/markets/shares/boards/TQBR"
 INDEX = "engines/stock/markets/index/boards/SNDX/securities/IMOEX"
 UNIVERSE = "statistics/engines/stock/markets/index/analytics/IMOEX"
@@ -48,6 +48,8 @@ def fetch_json(url, params, attempts=4):
             response = http_session().get(url, params=params, timeout=20)
             response.raise_for_status()
             return response.json()
+        except requests.exceptions.SSLError:
+            raise
         except Exception as exc:
             last = exc
             time.sleep(0.3 * (attempt + 1))
@@ -251,6 +253,8 @@ def main():
         try:
             tickers = get_universe(limit=args.universe_size)
             emit("__index__", "done", f"в индексе {len(tickers)} акций")
+        except requests.exceptions.SSLError:
+            raise
         except Exception as exc:
             emit("__index__", "error", f"состав индекса не получен: {exc}")
             tickers = ["SBER", "GAZP", "LKOH", "GMKN", "ROSN", "NVTK", "TATN", "MTSS",
